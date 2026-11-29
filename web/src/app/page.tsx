@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -29,7 +30,6 @@ export default function Home() {
   const [data, setData] = useState<RankResponse | null>(null);
   const [meta, setMeta] = useState<ModelMeta | null>(null);
   const [votes, setVotes] = useState<Record<string, "up" | "down">>({});
-  
 
   useEffect(() => {
     getModel()
@@ -55,11 +55,13 @@ export default function Home() {
       const res = await rank(name, 10);
       setData(res);
       window.history.replaceState(null, "", `?repo=${res.repo}`);
+
       try {
         sessionStorage.setItem("lysis:last", JSON.stringify(res));
       } catch {
         /* storage unavailable */
       }
+
       void logActivity({ kind: "rank", repo: res.repo });
       setVotes({});
     } catch (err) {
@@ -104,10 +106,13 @@ export default function Home() {
     }
   }
 
-  const max = data ? Math.max(...data.issues.map((i) => i.score), 0.0001) : 1;
+  const max = data
+    ? Math.max(...data.issues.map((i) => i.score), 0.0001)
+    : 1;
 
   const btn =
     "inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 text-zinc-300 hover:border-emerald-400 hover:text-emerald-400";
+
   return (
     <main className="app-shell mx-auto flex w-full max-w-5xl flex-col px-4 pb-4 pt-6 sm:px-5 sm:pt-8">
       <header className="shrink-0">
@@ -125,7 +130,38 @@ export default function Home() {
             <span className="text-zinc-600">/</span>
             <span className="text-zinc-500">v0.1</span>
           </div>
+
           <div className="flex items-center gap-2">
+            {/* Architecture diagram link */}
+            {data && !loading && (
+              <Link
+                href={`/diagram?repo=${encodeURIComponent(data.repo)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Architecture diagram"
+                data-tip="Architecture diagram"
+                className={btn}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="9" y="3" width="6" height="5" rx="1" />
+                  <rect x="3" y="16" width="6" height="5" rx="1" />
+                  <rect x="15" y="16" width="6" height="5" rx="1" />
+                  <path d="M12 8v3M6 16v-2a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2" />
+                </svg>
+              </Link>
+            )}
+
+            {/* How it works info icon */}
             {data && !loading && data.insights && (
               <Link
                 href="/insights"
@@ -148,6 +184,7 @@ export default function Home() {
                 </svg>
               </Link>
             )}
+
             <HistoryButton />
             <AuthButton />
           </div>
@@ -291,7 +328,9 @@ export default function Home() {
             )}
           </section>
         )}
+
         <AboutSection />
+
         <footer className="mt-16 border-t border-zinc-800 pt-6 font-mono text-xs text-zinc-600">
           {meta
             ? `model ${meta.trained_at.slice(0, 10)} · ${meta.n_train.toLocaleString()} issues · CV AP ${meta.cv.ap} · AUC ${meta.cv.auc}`
@@ -306,6 +345,7 @@ export default function Home() {
             >
               source
             </a>
+
             <a
               href={`${API}/docs`}
               target="_blank"
@@ -314,6 +354,7 @@ export default function Home() {
             >
               api docs
             </a>
+
             <Link href="/privacy" className="hover:text-zinc-400">
               privacy
             </Link>

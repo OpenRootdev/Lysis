@@ -1,5 +1,6 @@
-"""FastAPI backend: uvicorn lysis.api:app --reload"""
 
+"""FastAPI backend: uvicorn lysis.api:app --reload"""
+import json
 import os
 from functools import lru_cache
 from typing import Annotated, Any, Literal
@@ -8,11 +9,12 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from lysis.catalog import load_catalog
 from lysis.cli import rank_repo
+from lysis.diagram import generate_diagram
 from lysis.explain import explain_issue
 from lysis.feedback import log_feedback
 from lysis.ingestion.github_client import GitHubClient, RateLimitError
@@ -53,6 +55,9 @@ GLOBAL = SlidingWindow(int(os.getenv("RATE_GLOBAL", "300")))
 CACHE = TTLCache(ttl=600)
 FEEDBACK = SlidingWindow(int(os.getenv("RATE_FEEDBACK", "60")))
 REPOS = SlidingWindow(int(os.getenv("RATE_REPOS", "120")))
+DIAGRAM_REQ = SlidingWindow(int(os.getenv("RATE_DIAGRAM_REQ", "20")))
+DIAGRAM_PER_IP = SlidingWindow(int(os.getenv("RATE_DIAGRAM_PER_IP", "5")))
+DIAGRAM_GLOBAL = SlidingWindow(int(os.getenv("RATE_DIAGRAM_GLOBAL", "30")))
 
 
 class Vote(BaseModel):
@@ -65,7 +70,6 @@ class Vote(BaseModel):
 
 def client_ip(request: Request):
     fwd = request.headers.get("x-forwarded-for", "")
-    print("DEBUG ip:", fwd, "| cf:", request.headers.get("cf-connecting-ip"), flush=True)
     if fwd:
         return fwd.split(",")[-1].strip()
     return request.client.host if request.client else "unknown"
@@ -202,3 +206,33 @@ def repos(
         and (r["active"] or not active_only)
     ]
     return {"model_date": cat["meta"]["model_date"], "total": len(rows), "repos": rows[:top]}
+
+
+
+def limit_diagram(request: Request):
+    if not DIAGRAM_REQ.allow(client_ip(request)):
+        raise HTTPException(
+            429, "Too many requests, try again later.", headers={"Retry-After": "60"}
+        )
+
+
+@app.get("/diagram", dependencies=[Depends(limit_diagram)])
+def diagram(
+    request: Request,
+    repo: Annotated[str, Query(pattern=REPO)],
+    gh: Annotated[Any, Depends(get_gh)],
+):
+    ip = client_ip(request)
+
+    def budget():
+        return DIAGRAM_PER_IP.allow(ip) and DIAGRAM_GLOBAL.allow("all")
+
+    def stream():
+        for event in generate_diagram(gh, repo, budget):
+            yield json.dumps(event) + "\n"
+
+    return StreamingResponse(
+        stream(),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
