@@ -116,3 +116,72 @@ export function parseRepo(input: string): string {
     .slice(0, 2)
     .join("/");
 }
+
+export type DiagramNode = {
+  id: string;
+  label: string;
+  note: string;
+  row: number;
+  path: string | null;
+  url: string | null;
+};
+export type DiagramEdge = { from: string; to: string; label: string };
+export type Diagram = {
+  repo: string;
+  branch: string;
+  summary: string;
+  nodes: DiagramNode[];
+  edges: DiagramEdge[];
+  truncated: boolean;
+  generated_at: string;
+};
+
+export async function getDiagram(
+  repo: string,
+  onStage: (msg: string) => void,
+  signal?: AbortSignal,
+): Promise<Diagram> {
+  const key = `lysis:diagram:${repo.toLowerCase()}`;
+  try {
+    const hit = sessionStorage.getItem(key);
+    if (hit) return JSON.parse(hit) as Diagram;
+  } catch {
+    /* storage unavailable */
+  }
+
+  const res = await fetch(`${API}/diagram?repo=${encodeURIComponent(repo)}`, { signal });
+  if (!res.ok || !res.body) {
+    throw new Error(
+      res.status === 429
+        ? "Too many diagram requests. Try again later."
+        : "Cannot reach the API. It may be waking up, try again in a minute.",
+    );
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i = buf.indexOf("\n");
+    while (i >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      i = buf.indexOf("\n");
+      if (!line) continue;
+      const ev = JSON.parse(line) as { stage: string; msg?: string; diagram?: Diagram };
+      if (ev.stage === "error") throw new Error(ev.msg ?? "Something went wrong.");
+      if (ev.stage === "done" && ev.diagram) {
+        try {
+          sessionStorage.setItem(key, JSON.stringify(ev.diagram));
+        } catch {
+          /* ignore */
+        }
+        return ev.diagram;
+      }
+      if (ev.msg) onStage(ev.msg);
+    }
+  }
+  throw new Error("The diagram stream ended early. Try again.");
+}

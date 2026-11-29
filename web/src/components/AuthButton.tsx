@@ -32,12 +32,27 @@ const LogOut = () => (
   </svg>
 );
 
+let exchanging: Promise<unknown> | null = null;
+
+function exchange(code: string) {
+  exchanging ??= supabase!.auth
+    .exchangeCodeForSession(code)
+    .then(({ error }) => {
+      if (error) console.warn("Sign-in failed:", error.message);
+    })
+    .finally(() => window.history.replaceState(null, "", window.location.pathname));
+  return exchanging;
+}
+
 export default function AuthButton() {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const code = new URLSearchParams(window.location.search).get("code");
+    (code ? exchange(code) : Promise.resolve())
+      .then(() => supabase!.auth.getSession())
+      .then(({ data }) => setUser(data.session?.user ?? null));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setUser(s?.user ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -68,7 +83,7 @@ export default function AuthButton() {
   return (
     <button
       className={btn}
-      title="Log out"
+      data-tip="Log out"
       aria-label="Log out"
       onClick={() => void supabase!.auth.signOut()}
     >
