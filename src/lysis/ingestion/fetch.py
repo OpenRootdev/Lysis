@@ -1,5 +1,4 @@
-
-"""Discover Python repos and save raw issues/PRs to data/raw/."""
+"""Discover Python repos and save raw issues/PRs to data/raw."""
 
 import argparse
 import json
@@ -17,20 +16,24 @@ BANDS = ["50..300", "300..2000", "2000..20000"]
 OUT = Path("data/raw")
 
 
-def discover(gh, per_band=100, language="python"):
+def discover(gh, per_band=100, language="python", pages=1, sort="updated"):
     since = (date.today() - timedelta(days=90)).isoformat()
     repos = []
 
     for band in BANDS:
-        q = (
-            f'language:"{language}" stars:{band} '
-            f'pushed:>{since} good-first-issues:>2 archived:false'
-        )
-        data = gh.get(
-            "/search/repositories",
-            {"q": q, "sort": "updated", "per_page": per_band},
-        )
-        repos += [r["full_name"] for r in data["items"]]
+        q = f'language:"{language}" stars:{band} pushed:>{since} good-first-issues:>2 archived:false'
+
+        for page in range(1, pages + 1):
+            params = {
+                "q": q,
+                "sort": sort,
+                "per_page": per_band,
+                "page": page,
+            }
+            repos += [
+                r["full_name"]
+                for r in gh.get("/search/repositories", params)["items"]
+            ]
 
     return repos
 
@@ -47,7 +50,8 @@ def fetch_repo(gh, full_name, catalog_only=False):
         "repo": gh.get(f"/repos/{full_name}"),
         "open_issues": gh.list_issues(owner, repo, state="open"),
         "closed_issues": (
-            [] if catalog_only
+            []
+            if catalog_only
             else gh.list_issues(owner, repo, state="closed")
         ),
         "merged_prs": [p for p in prs if p.get("merged_at")],
@@ -94,6 +98,7 @@ def backfill_closed(gh, language, limit):
 
 def main():
     parser = argparse.ArgumentParser()
+
     parser.add_argument(
         "--language",
         default="python",
@@ -103,6 +108,8 @@ def main():
     parser.add_argument("--refresh-days", type=float, default=None)
     parser.add_argument("--backfill-closed", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--pages", type=int, default=1)
+    parser.add_argument("--sort", default="updated", choices=["updated", "stars"])
 
     args = parser.parse_args()
 
@@ -127,7 +134,12 @@ def main():
             args.catalog_only or lang not in TRAIN_LANGUAGES
         )
 
-        for name in discover(gh, language=lang):
+        for name in discover(
+            gh,
+            language=lang,
+            pages=args.pages,
+            sort=args.sort,
+        ):
             path = OUT / f"{name.replace('/', '__')}.json"
             exists = path.exists()
 

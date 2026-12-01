@@ -21,7 +21,7 @@ def is_first_timer(gh, full_name, login, before):
     """True if the author had no commits in the repo before `before`."""
     params = {"author": login, "until": before, "per_page": 1}
     try:
-        return len(gh.get(f"/repos/{full_name}/commits", params)) == 0
+        return len(gh.get(f"/repos/{full_name}/commits", params, cache_first=True)) == 0
     except httpx.HTTPStatusError:
         return False
 
@@ -30,7 +30,9 @@ def main():
     load_dotenv()
     gh = GitHubClient()
     rows = []
-    for path in sorted(Path("data/raw").glob("*.json")):
+    files = sorted(Path("data/raw").glob("*.json"))
+    for i, path in enumerate(files, 1):
+        print(f"{i}/{len(files)} {path.stem}", flush=True)
         d = json.loads(path.read_text())
         name = d["repo"]["full_name"]
         closed = {i["number"] for i in d["closed_issues"]}

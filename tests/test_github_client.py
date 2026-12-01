@@ -57,3 +57,18 @@ def test_retries_on_502(tmp_path, monkeypatch):
     responses = [httpx.Response(502), httpx.Response(200, json=[{"number": 3}])]
     gh = make_client(lambda request: responses.pop(0), tmp_path)
     assert gh.get("/x") == [{"number": 3}]
+
+
+def test_cache_first_skips_network(tmp_path):
+    ok = httpx.MockTransport(lambda r: httpx.Response(200, json=[1], headers={"ETag": "x"}))
+    gh = GitHubClient(token="x", cache_dir=tmp_path, client=httpx.Client(transport=ok, base_url="https://api.github.com"))
+    assert gh.get("/x") == [1]
+
+    def boom(request):
+        raise AssertionError("network used")
+
+    gh.http = httpx.Client(transport=httpx.MockTransport(boom), base_url="https://api.github.com")
+    assert gh.get("/x", cache_first=True) == [1]
+    
+    
+    
