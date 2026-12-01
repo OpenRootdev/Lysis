@@ -76,7 +76,7 @@ test("voting locks the buttons and says thanks", async ({ page }) => {
   });
   await page.goto("/");
   await search(page, "psf/requests");
-  await page.getByRole("button", { name: "Yes" }).click();
+  await page.getByRole("button", { name: "Helpful", exact: true }).click();
   await expect(page.getByText("thanks")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Yes" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Helpful", exact: true })).toBeDisabled();
 });

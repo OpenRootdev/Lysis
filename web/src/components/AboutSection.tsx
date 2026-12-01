@@ -22,9 +22,9 @@ const faqs: [string, string][] = [
 
 export default function AboutSection() {
   return (
-    <section className="mt-6 border-t border-zinc-800 pt-8">
+    <section className="mx-auto mt-12 w-full max-w-3xl border-t border-zinc-800 pt-10 text-center">
       <h2 className="text-xl font-semibold text-zinc-100">How Lysis works</h2>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
+      <p className="mt-3 mx-auto max-w-2xl text-sm leading-relaxed text-zinc-400">
         Lysis looks at a GitHub repository&apos;s open issues that nobody is
         assigned to, turns each one into signals such as labels, description
         length, language, repo age and recent merge activity, and scores how
@@ -36,7 +36,7 @@ export default function AboutSection() {
       <h2 className="mt-8 text-xl font-semibold text-zinc-100">
         What the score means
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
+      <p className="mt-3 mx-auto max-w-2xl text-sm leading-relaxed text-zinc-400">
         A higher score ranks an issue above the others in the same repository.
         It is not a promise that an issue is easy or that a pull request will be
         merged. Read the issue and the contributing guide before you start.
@@ -54,7 +54,7 @@ export default function AboutSection() {
       <p className="mt-3 text-xs text-zinc-500">
         Hover a question to see the answer.
       </p>
-      <div className="mt-3 max-w-2xl space-y-1">
+      <div className="mt-3 mx-auto max-w-2xl space-y-1">
         {faqs.map(([q, a]) => (
           <FaqItem key={q} q={q} a={a} />
         ))}
