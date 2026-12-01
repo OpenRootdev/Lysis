@@ -1,10 +1,14 @@
+
 name: Refresh data and model
+
 on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -13,34 +17,51 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GH_READ_TOKEN }}
       LYSIS_MAX_WAIT: "3700"
       PYTHONPATH: src
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: pip
+
       - run: pip install -r requirements.txt
+
       - uses: actions/cache/restore@v4
         with:
-          path: data
-          key: lysis-data-${{ github.run_id }}
-          restore-keys: lysis-data-
+          path: |
+            data/raw
+            models/labels_store.csv
+          key: lysis-v2-${{ github.run_id }}
+          restore-keys: lysis-v2-
 
-      - name: Discover and fetch (alternating sort finds different repos each week)
+      - name: Fetch (budgeted)
         run: |
           SORT=$([ $(( 10#$(date +%V) % 2 )) -eq 0 ] && echo stars || echo updated)
-          python src/lysis/ingestion/fetch.py --language all --refresh-days 7 --pages 2 --sort "$SORT"
-      - run: python src/lysis/features/labels.py
+          python src/lysis/ingestion/fetch.py --language all --refresh-days 7 --pages 2 --sort "$SORT" --max-fetch 800 --max-minutes 120
+
+      - name: Label (incremental, budgeted)
+        id: labels
+        run: python src/lysis/features/labels.py --max-minutes 130
+
       - name: Gate
         id: gate
+        if: steps.labels.outputs.complete == 'true'
         run: python src/lysis/models/gate.py
+
       - name: Train candidate (only if the gate passed)
         if: steps.gate.outputs.ship == 'true'
         run: python src/lysis/models/train.py
+
       - run: python src/lysis/catalog.py
+
       - name: Summary
+        if: steps.labels.outputs.complete == 'true'
         run: cat models/gate.json >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: model
           path: models/
@@ -48,5 +69,7 @@ jobs:
       - uses: actions/cache/save@v4
         if: always()
         with:
-          path: data
-          key: lysis-data-${{ github.run_id }}
+          path: |
+            data/raw
+            models/labels_store.csv
+          key: lysis-v2-${{ github.run_id }}
