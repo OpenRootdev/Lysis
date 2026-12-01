@@ -12,7 +12,7 @@ export default function FaqItem({ q, a }: { q: string; a: string }) {
       onClick={() => setShown((v) => !v)}
       onPointerEnter={(e) => e.pointerType === "mouse" && setShown(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setShown(false)}
-      className="grid w-full rounded-xl border border-transparent px-4 py-2 text-left text-sm transition-colors hover:border-emerald-500/50"
+      className="grid w-full rounded-xl border border-transparent px-4 py-2 text-center text-sm transition-colors hover:border-emerald-500/50"
     >
       <span
         aria-hidden={shown}

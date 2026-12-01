@@ -1,9 +1,8 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
-import { safeGithubUrl } from "@/lib/safeUrl";
 import AboutSection from "@/components/AboutSection";
+import IssueCard from "@/components/IssueCard";
 import Link from "next/link";
 
 import {
@@ -40,7 +39,7 @@ export default function Home() {
   async function run(input: string) {
     const name = parseRepo(input);
 
-    if (!/^[\w.-]+\/[\w.-]+$/.test(name)) {
+    if (!/^[\w\.-]+\/[\w\.-]+$/.test(name)) {
       setError("Enter a repository as owner/name, for example psf/requests.");
       return;
     }
@@ -106,15 +105,13 @@ export default function Home() {
     }
   }
 
-  const max = data
-    ? Math.max(...data.issues.map((i) => i.score), 0.0001)
-    : 1;
+  const max = data ? Math.max(...data.issues.map((i) => i.score), 0.0001) : 1;
 
   const btn =
     "inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 text-zinc-300 hover:border-emerald-400 hover:text-emerald-400";
 
   return (
-    <main className="app-shell mx-auto flex w-full max-w-5xl flex-col px-4 pb-4 pt-6 sm:px-5 sm:pt-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[1600px] flex-col px-4 pb-8 pt-4 sm:px-6 sm:pt-6 lg:px-8 bg-[radial-gradient(40rem_26rem_at_50%_46dvh,rgba(16,185,129,0.10),transparent)] bg-no-repeat">
       <header className="shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 font-mono text-sm text-emerald-400">
@@ -190,15 +187,9 @@ export default function Home() {
           </div>
         </div>
 
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl lg:text-4xl">
+        <h1 className="sr-only">
           Find the issues a beginner can actually finish.
         </h1>
-
-        <p className="hide-short mt-3 max-w-xl text-sm text-zinc-400 sm:mt-4 sm:text-base">
-          Lysis ranks a repository&apos;s open issues by how likely a first-time
-          contributor is to get a PR merged, learned from thousands of real
-          outcomes instead of labels.
-        </p>
       </header>
 
       <RepoFinder
@@ -227,7 +218,7 @@ export default function Home() {
         )}
 
         {data && !loading && (
-          <section className="mt-10">
+          <section className="mt-8">
             {data.issues.length === 0 ? (
               <p className="text-zinc-400">
                 No open, unassigned issues found for {data.repo}.
@@ -241,89 +232,19 @@ export default function Home() {
                   <span>higher score = better fit</span>
                 </div>
 
-                <ol className="mt-3 divide-y divide-zinc-800/80 rounded-xl border border-zinc-800 bg-zinc-900/30">
-                  {data.issues.map((issue, idx) => {
-                    const chosen = votes[`${data.repo}#${issue.number}`];
-
-                    return (
-                      <li key={issue.number} className="p-4 sm:p-5">
-                        <div className="flex items-start gap-4">
-                          <span className="w-6 pt-0.5 font-mono text-sm text-zinc-600">
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
-
-                          <div className="min-w-0 flex-1">
-                            <a
-                              href={safeGithubUrl(issue.url)}
-                              onClick={() =>
-                                void logActivity({
-                                  kind: "open",
-                                  repo: data.repo,
-                                  issue_number: issue.number,
-                                })
-                              }
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-medium text-zinc-100 hover:text-emerald-400"
-                            >
-                              {issue.full_title}
-                            </a>
-
-                            <div className="mt-1 font-mono text-xs text-zinc-500">
-                              #{issue.number}
-                            </div>
-
-                            <div className="mt-3 flex items-center gap-3">
-                              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-800">
-                                <div
-                                  className="h-full rounded-full bg-emerald-500"
-                                  style={{
-                                    width: `${(issue.score / max) * 100}%`,
-                                  }}
-                                />
-                              </div>
-
-                              <span className="w-12 text-right font-mono text-xs text-emerald-400">
-                                {issue.score.toFixed(3)}
-                              </span>
-                            </div>
-
-                            {issue.why && (
-                              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                                {issue.why}
-                              </p>
-                            )}
-
-                            <div className="mt-3 flex items-center gap-2 text-xs text-zinc-500">
-                              <span>Good starter issue?</span>
-
-                              {(["up", "down"] as const).map((v) => (
-                                <button
-                                  key={v}
-                                  type="button"
-                                  disabled={Boolean(chosen)}
-                                  onClick={() => vote(issue, v === "up")}
-                                  aria-label={v === "up" ? "Yes" : "No"}
-                                  className={`rounded border px-2 py-0.5 transition ${
-                                    chosen === v
-                                      ? "border-emerald-500 text-emerald-400"
-                                      : "border-zinc-800 hover:border-zinc-600 disabled:opacity-40"
-                                  }`}
-                                >
-                                  {v === "up" ? "👍" : "👎"}
-                                </button>
-                              ))}
-
-                              {chosen && (
-                                <span className="text-zinc-600">thanks</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
+                <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {data.issues.map((issue, idx) => (
+                    <IssueCard
+                      key={issue.number}
+                      issue={issue}
+                      index={idx}
+                      max={max}
+                      repo={data.repo}
+                      chosen={votes[`${data.repo}#${issue.number}`]}
+                      onVote={vote}
+                    />
+                  ))}
+                </div>
               </>
             )}
           </section>
@@ -331,12 +252,12 @@ export default function Home() {
 
         <AboutSection />
 
-        <footer className="mt-16 border-t border-zinc-800 pt-6 font-mono text-xs text-zinc-600">
+        <footer className="mt-16 border-t border-zinc-800 pt-6 text-center font-mono text-xs text-zinc-600">
           {meta
             ? `model ${meta.trained_at.slice(0, 10)} · ${meta.n_train.toLocaleString()} issues · CV AP ${meta.cv.ap} · AUC ${meta.cv.auc}`
             : "model info unavailable"}
 
-          <div className="mt-2 flex gap-4">
+          <div className="mt-2 flex justify-center gap-4">
             <a
               href="https://github.com/OpenRootdev/Lysis"
               target="_blank"
