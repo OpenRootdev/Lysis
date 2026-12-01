@@ -1,21 +1,21 @@
 {
-  "n_train": 53925,
-  "base_rate": 0.071,
+  "n_train": 104980,
+  "base_rate": 0.064,
   "cv": {
-    "ap": 0.251,
-    "auc": 0.789
+    "ap": 0.225,
+    "auc": 0.775
   },
   "importance": {
-    "gfi": 0.1966,
-    "title_len": 0.0428,
-    "body_len_log": 0.0369,
-    "repo_age_days": 0.0315,
-    "prs_90d": 0.0271,
-    "has_code": 0.0229,
-    "is_maintainer": 0.022,
-    "n_labels": 0.0164
+    "gfi": 0.1555,
+    "body_len_log": 0.0429,
+    "repo_age_days": 0.0367,
+    "title_len": 0.031,
+    "prs_90d": 0.0264,
+    "n_labels": 0.0161,
+    "has_code": 0.0159,
+    "is_maintainer": 0.0144
   },
-  "trained_at": "2026-11-22T01:27:29.839375+00:00",
+  "trained_at": "2026-11-30T23:15:04.470581+00:00",
   "sklearn": "1.9.1",
   "features": [
     "gfi",

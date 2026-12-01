@@ -102,6 +102,20 @@ def validated(res, min_n=500, min_pos=30):
     return bool(enough and g["ap"] > b["ap"] and g["auc"] > b["auc"])
 
 
+def learning_curve(df, make, fracs=(0.25, 0.5, 1.0), n_splits=5, seed=0):
+    df = df.reset_index(drop=True)
+    rng = np.random.default_rng(seed)
+    out = {}
+    for f in fracs:
+        aps = []
+        for tr, te in GroupKFold(n_splits=n_splits).split(df, groups=df["repo"]):
+            train = df.iloc[tr]
+            repos = train["repo"].unique()
+            keep = rng.choice(repos, size=max(1, int(len(repos) * f)), replace=False)
+            aps.append(evaluate(make(train[train["repo"].isin(keep)]), df.iloc[te], ks=())["ap"])
+        out[f] = round(float(np.mean(aps)), 3)
+    return out
+
 def main():
     df = load_dataset()
     train, test = split_by_repo(df)
@@ -110,6 +124,7 @@ def main():
     print("random ranker:", evaluate(random_ranker, test))
     print("labels-only:", evaluate(labels_only_ranker, test))
     print("gbm:", evaluate(make_gbm_ranker(train), test))
+    print("curve:", learning_curve(df, make_gbm_ranker))
     rankers = {
         "labels-only": lambda _: labels_only_ranker,
         "gbm": make_gbm_ranker,
@@ -117,6 +132,7 @@ def main():
     print("cv:", cross_validate(df, rankers))
     for lang, res in cv_by_language(df, rankers).items():
         print("lang:", lang, res, "validated:", validated(res))
+        
 
 
 if __name__ == "__main__":

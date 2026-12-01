@@ -10,7 +10,6 @@ import httpx
 
 API = "https://api.github.com"
 
-
 class RateLimitError(Exception):
     pass
 
@@ -39,7 +38,10 @@ class GitHubClient:
     def _limited(resp):
         if resp.status_code not in (403, 429):
             return False
-        return resp.headers.get("X-RateLimit-Remaining") == "0" or "Retry-After" in resp.headers
+        return (
+            resp.headers.get("X-RateLimit-Remaining") == "0"
+            or "Retry-After" in resp.headers
+        )
 
     def _wait(self, resp):
         if "Retry-After" in resp.headers:
@@ -50,9 +52,13 @@ class GitHubClient:
             raise RateLimitError(f"Rate limited; reset in {int(wait)}s")
         time.sleep(max(wait, 0))
 
-    def get(self, path, params=None, retries=6):
+    def get(self, path, params=None, retries=6, cache_first=False):
         cache_file = self._cache_file(path, params)
         cached = json.loads(cache_file.read_text()) if cache_file.exists() else None
+
+        if cache_first and cached:
+            return cached["body"]
+
         headers = {"If-None-Match": cached["etag"]} if cached else {}
         for attempt in range(retries):
             try:
@@ -60,19 +66,24 @@ class GitHubClient:
             except httpx.TransportError:
                 time.sleep(2**attempt)
                 continue
+
             if self._limited(resp):
                 self._wait(resp)
                 continue
+
             if resp.status_code >= 500:
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
                 continue
+
             if resp.status_code == 304 and cached:
                 return cached["body"]
+
             resp.raise_for_status()
             body = resp.json()
             if etag := resp.headers.get("ETag"):
                 cache_file.write_text(json.dumps({"etag": etag, "body": body}))
             return body
+
         raise RateLimitError("GitHub request failed after retries (rate limit or server error)")
 
     def list_issues(self, owner, repo, labels=None, max_pages=3, state="open"):
