@@ -1,6 +1,9 @@
-import httpx
+import time
 
-from lysis.ingestion.github_client import GitHubClient
+import httpx
+import pytest
+
+from lysis.ingestion.github_client import GitHubClient, RateLimitError
 
 
 def make_client(handler, tmp_path):
@@ -70,5 +73,11 @@ def test_cache_first_skips_network(tmp_path):
     gh.http = httpx.Client(transport=httpx.MockTransport(boom), base_url="https://api.github.com")
     assert gh.get("/x", cache_first=True) == [1]
     
-    
+
+def test_wait_respects_deadline(tmp_path):
+    gh = GitHubClient(token="x", cache_dir=tmp_path, client=httpx.Client(base_url="https://api.github.com"))
+    gh.deadline = time.monotonic() + 10
+    with pytest.raises(RateLimitError):
+        gh._wait(httpx.Response(403, headers={"Retry-After": "60"}))
+
     

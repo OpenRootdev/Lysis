@@ -1,3 +1,4 @@
+
 """Minimal GitHub REST client with ETag caching and rate-limit handling."""
 
 import hashlib
@@ -10,18 +11,21 @@ import httpx
 
 API = "https://api.github.com"
 
+
 class RateLimitError(Exception):
     pass
 
 
 class GitHubClient:
-    def __init__(self, token=None, cache_dir="data/cache", client=None, max_wait=None):
+    def __init__(self, token=None, cache_dir="data/cache", client=None, max_wait=None,):
         token = token or os.getenv("GITHUB_TOKEN")
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         if max_wait is None:
             max_wait = int(os.getenv("LYSIS_MAX_WAIT", "120"))
         self.max_wait = max_wait
+        self.deadline = None
+
         headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
@@ -48,6 +52,10 @@ class GitHubClient:
             wait = int(resp.headers["Retry-After"])
         else:
             wait = int(resp.headers.get("X-RateLimit-Reset", 0)) - time.time() + 1
+
+        if self.deadline and time.monotonic() + wait > self.deadline:
+            raise RateLimitError("Rate limit reset is past the time budget")
+
         if wait > self.max_wait:
             raise RateLimitError(f"Rate limited; reset in {int(wait)}s")
         time.sleep(max(wait, 0))

@@ -1,3 +1,4 @@
+
 """Discover Python repos and save raw issues/PRs to data/raw."""
 
 import argparse
@@ -10,7 +11,7 @@ import httpx
 from dotenv import load_dotenv
 
 from lysis.config import CATALOG_LANGUAGES, TRAIN_LANGUAGES
-from lysis.ingestion.github_client import GitHubClient
+from lysis.ingestion.github_client import GitHubClient, RateLimitError
 
 BANDS = ["50..300", "300..2000", "2000..20000"]
 OUT = Path("data/raw")
@@ -110,6 +111,8 @@ def main():
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--pages", type=int, default=1)
     parser.add_argument("--sort", default="updated", choices=["updated", "stars"])
+    parser.add_argument("--max-minutes", type=float, default=None)
+    parser.add_argument("--max-fetch", type=int, default=None)
 
     args = parser.parse_args()
 
@@ -129,36 +132,34 @@ def main():
             backfill_closed(gh, lang, args.limit)
         return
 
-    for lang in langs:
-        catalog_only = (
-            args.catalog_only or lang not in TRAIN_LANGUAGES
-        )
-
-        for name in discover(
-            gh,
-            language=lang,
-            pages=args.pages,
-            sort=args.sort,
-        ):
-            path = OUT / f"{name.replace('/', '__')}.json"
-            exists = path.exists()
-
-            if exists and not is_stale(path, args.refresh_days):
-                continue
-
-            try:
-                data = fetch_repo(gh, name, catalog_only)
-            except httpx.HTTPError as e:
-                print("skipped", name, e)
-                continue
-
-            if exists and catalog_only:
-                data["closed_issues"] = json.loads(
-                    path.read_text()
-                )["closed_issues"]
-
-            path.write_text(json.dumps(data))
-            print("saved", name, lang)
+    deadline = time.monotonic() + args.max_minutes * 60 if args.max_minutes else None
+    gh.deadline = deadline
+    fetched = 0
+    try:
+        for lang in langs:
+            catalog_only = args.catalog_only or lang not in TRAIN_LANGUAGES
+            for name in discover(gh, language=lang, pages=args.pages, sort=args.sort):
+                path = OUT / f"{name.replace('/', '__')}.json"
+                exists = path.exists()
+                if exists and not is_stale(path, args.refresh_days):
+                    continue
+                if (args.max_fetch and fetched >= args.max_fetch) or (
+                    deadline and time.monotonic() > deadline
+                ):
+                    print("budget reached, stopping", flush=True)
+                    return
+                try:
+                    data = fetch_repo(gh, name, catalog_only)
+                except httpx.HTTPError as e:
+                    print("skipped", name, e)
+                    continue
+                if exists and catalog_only:
+                    data["closed_issues"] = json.loads(path.read_text())["closed_issues"]
+                path.write_text(json.dumps(data))
+                fetched += 1
+                print("saved", name, lang, flush=True)
+    except RateLimitError as e:
+        print("stopping:", e, flush=True)
 
 
 if __name__ == "__main__":
