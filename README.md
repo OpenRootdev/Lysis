@@ -1,25 +1,26 @@
+
 <a id="readme-top"></a>
 
 <p align="center">
   <a href="https://trylysis.me">
     <img width="80" height="80" alt="Lysis logo" src="https://github.com/user-attachments/assets/ba92994c-7855-4f3d-aa96-4037ac3232cc" />
   </a>
+</p>
 
-  <h3 align="center">Lysis</h3>
+<h3 align="center">Lysis</h3>
 
-  <p align="center">
-    Find the GitHub issues a beginner can actually finish.
-    <br />
-    <a href="https://trylysis.me"><strong>Live demo</strong></a>
-    <br />
-    <a href="https://github.com/OpenRootdev/Lysis/issues">Issues</a>
-    &middot;
-    <a href="./CONTRIBUTING.md">Contributing</a>
-    &middot;
-    <a href="./docs/labels.md">How labels work</a>
-    &middot;
-    <a href="#write-ups">Write-ups</a>
-  </p>
+<p align="center">
+  Find the GitHub issues a beginner can actually finish.
+  <br />
+  <a href="https://trylysis.me"><strong>Live demo</strong></a>
+  <br />
+  <a href="https://github.com/OpenRootdev/Lysis/issues">Issues</a>
+  &middot;
+  <a href="./CONTRIBUTING.md">Contributing</a>
+  &middot;
+  <a href="./docs/labels.md">How labels work</a>
+  &middot;
+  <a href="#write-ups">Write-ups</a>
 </p>
 
 <p align="center">
@@ -87,26 +88,26 @@ The frontend is a thin client. The API owns the model, the GitHub and Groq keys,
 
 ## Results
 
-All numbers come from 5-fold cross-validation grouped by repository, over every closed issue in the dataset: 22,627 labeled issues, 4,646 of them first-timer successes (a base rate of 0.067).
+All numbers come from 5-fold cross-validation grouped by repository, over every closed issue in the dataset: 38,178 labeled issues, 8,069 of them first-timer successes (a base rate of 0.067).
 
 | Ranker | AP | AUC |
 |---|---|---|
 | Random | 0.067 | 0.50 |
-| Labels only | 0.176 | 0.706 |
-| **Lysis** | **0.251** | **0.789** |
+| Labels only | 0.174 | 0.719 |
+| **Lysis** | **0.225** | **0.775** |
 
-Average precision is about 43% higher than ranking by the `good first issue` label, and about 3.7 times random.
+Average precision is about 29% higher than ranking by the `good first issue` label, and about 3.7 times random.
 
 | Language | Lysis AP | Labels-only AP | Validated |
 |---|---|---|---|
-| Python | 0.301 | 0.225 | Yes |
-| Go | 0.322 | 0.206 | Yes |
-| TypeScript | 0.222 | 0.162 | Yes |
-| Rust | 0.205 | 0.162 | Yes |
-| Java | 0.170 | 0.131 | Yes |
-| JavaScript | 0.190 | 0.191 | No (tie) |
+| Python | 0.248 | 0.189 | Yes |
+| Go | 0.266 | 0.196 | Yes |
+| TypeScript | 0.200 | 0.159 | Yes |
+| Rust | 0.211 | 0.154 | Yes |
+| Java | 0.162 | 0.125 | Yes |
+| JavaScript | 0.202 | 0.220 | No |
 
-A language is marked validated only if it has at least 500 issues and 30 positives, and the model beats the labels-only baseline on both AP and AUC. JavaScript ties on AP, so it isn't marked.
+A language is marked validated only if it has at least 500 issues and 30 positives, and the model beats the labels-only baseline on both AP and AUC. JavaScript isn't validated.
 
 Several ideas were tried and removed because they didn't help: TF-IDF features from the issue text, repo PR-behaviour features, one model per language, and maintainer-response signals. The signal is real but modest. Lysis helps you pick a better handful of issues. It can't tell you which one will be merged.
 
@@ -214,7 +215,7 @@ Quotes in an `--env-file` are kept literally, so write `KEY=value` without them.
 Run-time variables (API and scripts):
 
 | Variable | Description | Required | Default |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `GITHUB_TOKEN` | Read-only token for the GitHub API | Yes | |
 | `GROQ_API_KEY` | Enables the issue notes | No | |
 | `GROQ_MODEL` | Groq model id | No | `openai/gpt-oss-20b` |
@@ -227,7 +228,7 @@ Run-time variables (API and scripts):
 Build-time variables (web):
 
 | Variable | Description | Required |
-| --- | --- | --- |
+|---|---|---|
 | `NEXT_PUBLIC_API_URL` | API base URL, no trailing slash | Yes |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Optional GitHub sign-in | No |
 
@@ -257,7 +258,7 @@ Build-time variables (web):
 
 ## Roadmap
 
-Milestones are ordered by what they unlock. A milestone is done when its exit criterion is met, not when its checklist is ticked.
+Milestones are ordered by what they unlock. A milestone is done when its exit criterion is met, not when the checklist is ticked.
 
 | Milestone | Theme | Status |
 |---|---|---|
@@ -320,7 +321,7 @@ Released under the [MIT License](LICENSE).
 
 ## Contact
 
-Questions, partnerships or private bug reports: [help@trylysis.me](mailto:help@trylysis.me). 
+Questions, partnerships or private bug reports: [help@trylysis.me](mailto:help@trylysis.me).  
 For anything about the code, please open a [GitHub issue](https://github.com/OpenRootdev/Lysis/issues) so the answer helps everyone.
 
 ## Acknowledgements
