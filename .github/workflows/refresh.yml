@@ -25,14 +25,26 @@ jobs:
           path: data
           key: lysis-data-${{ github.run_id }}
           restore-keys: lysis-data-
-      - run: python src/lysis/ingestion/fetch.py --language all --refresh-days 7
+
+      - name: Discover and fetch (alternating sort finds different repos each week)
+        run: |
+          SORT=$([ $(( 10#$(date +%V) % 2 )) -eq 0 ] && echo stars || echo updated)
+          python src/lysis/ingestion/fetch.py --language all --refresh-days 7 --pages 2 --sort "$SORT"
       - run: python src/lysis/features/labels.py
-      - run: python src/lysis/models/train.py
+      - name: Gate
+        id: gate
+        run: python src/lysis/models/gate.py
+      - name: Train candidate (only if the gate passed)
+        if: steps.gate.outputs.ship == 'true'
+        run: python src/lysis/models/train.py
       - run: python src/lysis/catalog.py
+      - name: Summary
+        run: cat models/gate.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: model
           path: models/
+
       - uses: actions/cache/save@v4
         if: always()
         with:

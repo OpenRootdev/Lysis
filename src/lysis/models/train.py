@@ -5,6 +5,7 @@ from sklearn.inspection import permutation_importance
 from lysis.features.issue_features import build_features
 from lysis.models.artifact import save_model
 from lysis.models.evaluate import cross_validate, load_dataset
+from lysis.models.gate import holdout_scores, load_holdout
 from lysis.models.gbm import make_gbm_ranker
 
 
@@ -26,8 +27,9 @@ def main():
         {
             "n_train": len(df),
             "base_rate": round(float(df["first_timer"].mean()), 3),
-            "cv": cv,
+            "cv": cv,       
             "importance": dict(pairs[:8]),
+            "holdout": holdout_scores(df, load_holdout(df)),
         },
     )
     print("saved models/gbm.joblib", cv)
