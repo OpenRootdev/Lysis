@@ -45,22 +45,26 @@ def passes(new, old, tol=TOLERANCE):
     return new["gbm"]["ap"] >= old["gbm"]["ap"] - tol and new["gbm"]["auc"] >= old["gbm"]["auc"] - tol
 
 
+def finish(result, enough):
+    GATE_PATH.write_text(json.dumps(result, indent=1))
+    print(GATE_PATH.read_text())
+    if os.getenv("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"ship={'true' if result['ship'] else 'false'}\n")
+            f.write(f"enough={'true' if enough else 'false'}\n")
+
+
 def main():
     if not HOLDOUT_PATH.exists():
         sys.exit("models/holdout.json is missing: run train.py locally and commit it.")
     df = load_dataset()
-    new = holdout_scores(df, load_holdout(df))
+    holdout = load_holdout(df)
+    missing = len(holdout - set(df["repo"]))
+    if missing > 0.1 * len(holdout):
+        return finish({"ship": False, "reason": f"{missing} holdout repos not fetched yet"}, False)
+    new = holdout_scores(df, holdout)
     try:
         old = load_meta().get("holdout")
     except FileNotFoundError:
         old = None
-    ship = passes(new, old)
-    GATE_PATH.write_text(json.dumps({"ship": ship, "candidate": new, "current": old}, indent=1))
-    print(GATE_PATH.read_text())
-    if os.getenv("GITHUB_OUTPUT"):
-        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-            f.write(f"ship={'true' if ship else 'false'}\n")
-
-
-if __name__ == "__main__":
-    main()
+    finish({"ship": passes(new, old), "candidate": new, "current": old}, True)
