@@ -77,7 +77,12 @@ export default function IssueCard({
             style={{ width: `${(issue.score / max) * 100}%` }}
           />
         </div>
-        <span className="w-12 text-right font-mono text-xs text-emerald-400">
+        <span
+          tabIndex={0}
+          data-tip="How likely a first-time contributor is to get a PR merged for this issue. Higher is better within this repo — not a probability, and not comparable across repos."
+          aria-label="What the score means: how likely a first-time contributor is to get a pull request merged for this issue. Higher is better within this repository. It is not a probability, and scores cannot be compared across repositories."
+          className="w-12 cursor-help text-right font-mono text-xs text-emerald-400"
+        >
           {issue.score.toFixed(3)}
         </span>
       </div>
