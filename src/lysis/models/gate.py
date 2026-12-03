@@ -68,3 +68,6 @@ def main():
     except FileNotFoundError:
         old = None
     finish({"ship": passes(new, old), "candidate": new, "current": old}, True)
+    
+if __name__ == "__main__":
+        main()
