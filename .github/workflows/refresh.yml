@@ -1,3 +1,4 @@
+
 name: Refresh data and model
 
 on:
@@ -58,7 +59,7 @@ jobs:
         run: python src/lysis/catalog.py
 
       - name: Summary
-        if: steps.labels.outputs.complete == 'true'
+        if: steps.labels.outputs.complete == 'true' && hashFiles('models/gate.json') != ''
         run: cat models/gate.json >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
