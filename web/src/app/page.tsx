@@ -232,6 +232,25 @@ export default function Home() {
                   <span>higher score = better fit</span>
                 </div>
 
+                <details className="mt-2 text-sm text-zinc-400">
+                  <summary className="cursor-pointer font-mono text-xs text-zinc-500 hover:text-zinc-300">
+                    How to read the score
+                  </summary>
+                  <p className="mt-2 max-w-2xl leading-relaxed">
+                    The score (0–1) estimates how likely a first-time
+                    contributor is to get a pull request merged for that
+                    issue, learned from past issues a newcomer actually
+                    closed with a merged PR. Higher is better — but only
+                    within this repository: scores are for ranking, not
+                    probabilities, and can&apos;t be compared across
+                    repositories or languages. Older issues lose score over
+                    time (halved after a year), so stale issues sink. A high
+                    score is no promise the issue is easy or that a PR will
+                    be merged — read the issue and the contributing guide
+                    first.
+                  </p>
+                </details>
+
                 <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {data.issues.map((issue, idx) => (
                     <IssueCard

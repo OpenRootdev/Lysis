@@ -44,6 +44,9 @@ test("ranks issues from a mocked API", async ({ page }) => {
   await search(page, "psf/requests");
   await expect(page.getByRole("link", { name: "Fix typo in README" })).toBeVisible();
   await expect(page.getByText("Small, well-scoped change.")).toBeVisible();
+  await expect(page.getByText("How to read the score")).toBeVisible();
+  await page.getByText("How to read the score").click();
+  await expect(page.getByText(/scores are for ranking, not/)).toBeVisible();
 });
 
 test("rejects invalid input without calling the API", async ({ page }) => {
