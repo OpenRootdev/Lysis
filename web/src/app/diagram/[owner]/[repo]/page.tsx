@@ -2,12 +2,13 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import ArchDiagram from "@/components/ArchDiagram";
 import { getDiagram, type Diagram } from "@/lib/api";
 
-function View() {
-  const repo = useSearchParams().get("repo") ?? "";
+function DiagramContent(){
+  const params = useParams<{ owner: string; repo: string }>();
+  const repo = `${params.owner}/${params.repo}`;
   const valid = /^[\w.-]+\/[\w.-]+$/.test(repo);
   const [diagram, setDiagram] = useState<Diagram | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -25,29 +26,28 @@ function View() {
     return () => ctl.abort();
   }, [repo, valid]);
 
-  const problem = valid ? error : "Open a diagram from a search result, for example psf/requests.";
+  const problem = valid ? error : "That repository name is not valid.";
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-5">
-      <Link href="/" className="font-mono text-sm text-emerald-400 hover:text-emerald-300">
-        back to search
+    <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-5">
+      <Link
+        href={`/?repo=${repo}`}
+        className="inline-flex items-center gap-2 rounded-full border border-zinc-800 px-3.5 py-1.5 text-sm text-zinc-300 transition-colors hover:border-zinc-600 hover:text-zinc-50"
+      >
+        <span aria-hidden="true">←</span> Back to {repo}
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
-        {valid ? (
-          <>
-            Architecture of{" "}
-            <a
-              href={`https://github.com/${repo}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-400 hover:text-emerald-300"
-            >
-              {repo}
-            </a>
-          </>
-        ) : (
-          "Architecture diagram"
-        )}
+
+      <p className="mt-10 font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">Architecture</p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-zinc-50 sm:text-4xl">
+        Architecture of{" "}
+        <a
+          href={`https://github.com/${repo}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-emerald-400 transition-colors hover:text-emerald-300"
+        >
+          {repo}
+        </a>
       </h1>
 
       {!diagram && !problem && (
@@ -69,7 +69,7 @@ function View() {
       {diagram && (
         <>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">{diagram.summary}</p>
-          <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/30 p-3">
+          <div className="mt-6 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-900 p-4">
             <ArchDiagram diagram={diagram} />
           </div>
           <p className="mt-3 max-w-2xl text-xs leading-relaxed text-zinc-500">
@@ -86,8 +86,19 @@ function View() {
 
 export default function DiagramPage() {
   return (
-    <Suspense fallback={null}>
-      <View />
+    <Suspense
+      fallback={
+        <main
+          className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-5"
+          aria-busy="true"
+        >
+          <p className="text-sm text-zinc-400">
+            Loading architecture...
+          </p>
+        </main>
+      }
+    >
+      <DiagramContent />
     </Suspense>
   );
 }

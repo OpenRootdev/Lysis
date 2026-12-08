@@ -3,7 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What data Lysis uses, what it stores, and which services process it.",
+  description:
+    "What data Lysis uses, what it stores, and which services process it.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -36,22 +37,28 @@ const items: [string, string][] = [
 
 export default function Privacy() {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-8 sm:px-5">
-      <Link href="/" className="font-mono text-sm text-emerald-400 hover:text-emerald-300">
-        lysis
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">Privacy</h1>
-      <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-        Lysis is an open-source project. This page explains what it does with data. Last updated November 2026.
+    <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-5">
+      <p className="mt-10 font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">
+        Legal
       </p>
-
-      {items.map(([t, d]) => (
-        <section key={t} className="mt-8">
-          <h2 className="text-lg font-semibold text-zinc-100">{t}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-400">{d}</p>
-        </section>
-      ))}
-
+      <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-zinc-50 sm:text-5xl">
+        Privacy <span className="text-zinc-500">and your data.</span>
+      </h1>
+      <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+        Lysis is an open-source project. This page explains what it does with
+        data. Last updated November 2026.
+      </p>
+      <div className="mt-10 border-t border-dashed border-zinc-800">
+        {items.map(([t, d]) => (
+          <section
+            key={t}
+            className="grid gap-2 border-b border-dashed border-zinc-800 py-6 sm:grid-cols-[14rem_1fr] sm:gap-10"
+          >
+            <h2 className="text-base font-semibold text-zinc-100">{t}</h2>
+            <p className="text-sm leading-relaxed text-zinc-400">{d}</p>
+          </section>
+        ))}
+      </div>
       <p className="mt-10 text-sm text-zinc-400">
         Contact:{" "}
         <a
@@ -63,7 +70,13 @@ export default function Privacy() {
           open an issue on GitHub
         </a>
         .
-      </p>
+      </p>{" "}
+      <Link
+        href="/"
+        className="mt-6 inline-block rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-emerald-400"
+      >
+        Try a repository
+      </Link>
     </main>
   );
 }

@@ -22,42 +22,51 @@ const faqs: [string, string][] = [
 
 export default function AboutSection() {
   return (
-    <section className="mx-auto mt-12 w-full max-w-3xl border-t border-zinc-800 pt-10 text-center">
-      <h2 className="text-xl font-semibold text-zinc-100">How Lysis works</h2>
-      <p className="mt-3 mx-auto max-w-2xl text-sm leading-relaxed text-zinc-400">
-        Lysis looks at a GitHub repository&apos;s open issues that nobody is
-        assigned to, turns each one into signals such as labels, description
-        length, language, repo age and recent merge activity, and scores how
-        likely a first-time contributor is to get a pull request merged. The
-        model learned from historical contributor outcomes, not from labels
-        alone.
-      </p>
+    <section
+      id="how-it-works"
+      className="scroll-mt-24 border-t border-dashed border-zinc-800 pb-4 pt-20"
+    >
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">
+            02 / How it works
+          </p>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em] text-zinc-50 sm:text-4xl">
+            How Lysis works{" "}
+            <span className="text-zinc-500">and what the score means.</span>
+          </h2>
+          <p className="mt-5 max-w-md text-sm leading-relaxed text-zinc-400">
+            Lysis looks at a GitHub repository&apos;s open issues that nobody is
+            assigned to, turns each one into signals such as labels, description
+            length, language, repo age and recent merge activity, and scores how
+            likely a first-time contributor is to get a pull request merged. The
+            model learned from historical contributor outcomes, not from labels
+            alone.
+          </p>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
+            A higher score ranks an issue above the others in the same
+            repository. It is not a promise that an issue is easy or that a pull
+            request will be merged. Read the issue and the contributing guide
+            before you start.
+          </p>
+          <Link
+            href="/guides/find-good-first-issues"
+            className="mt-6 inline-block border-b border-dashed border-zinc-500 pb-0.5 text-sm text-zinc-200 transition-colors hover:border-emerald-400 hover:text-emerald-400"
+          >
+            How to find good first issues on GitHub ↗
+          </Link>
+        </div>
 
-      <h2 className="mt-8 text-xl font-semibold text-zinc-100">
-        What the score means
-      </h2>
-      <p className="mt-3 mx-auto max-w-2xl text-sm leading-relaxed text-zinc-400">
-        A higher score ranks an issue above the others in the same repository.
-        It is not a promise that an issue is easy or that a pull request will be
-        merged. Read the issue and the contributing guide before you start.
-      </p>
-      <p className="mt-3 text-sm">
-        <Link
-          href="/guides/find-good-first-issues"
-          className="text-emerald-400 hover:text-emerald-300"
-        >
-          Read: how to find good first issues on GitHub
-        </Link>
-      </p>
-
-      <h2 className="mt-8 text-xl font-semibold text-zinc-100">Questions</h2>
-      <p className="mt-3 text-xs text-zinc-500">
-        Hover a question to see the answer.
-      </p>
-      <div className="mt-3 mx-auto max-w-2xl space-y-1">
-        {faqs.map(([q, a]) => (
-          <FaqItem key={q} q={q} a={a} />
-        ))}
+        <div>
+          <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">
+            03 / Questions{" "}
+          </h3>
+          <div className="mt-4 border-t border-dashed border-zinc-800">
+            {faqs.map(([q, a]) => (
+              <FaqItem key={q} q={q} a={a} />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

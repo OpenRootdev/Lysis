@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -37,35 +38,42 @@ const steps: [string, string][] = [
 
 export default function Guide() {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-8 sm:px-5">
-      <Link href="/" className="font-mono text-sm text-emerald-400 hover:text-emerald-300">
-        lysis
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
-        How to find good first issues on GitHub
+    <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-5">
+      <p className="mt-10 font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">
+        Guide
+      </p>
+      <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-zinc-50 sm:text-5xl">
+        How to find good first issues <span className="text-zinc-500">on GitHub.</span>
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-zinc-400">
         Your first open-source contribution goes best when the issue is small, clear and in a project that
         reviews outside pull requests. Here is a checklist you can follow on any repository.
       </p>
 
-      {steps.map(([t, d], i) => (
-        <section key={t} className="mt-8">
-          <h2 className="text-lg font-semibold text-zinc-100">
-            {i + 1}. {t}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-400">{d}</p>
-        </section>
-      ))}
+      <ol className="mt-10 border-t border-dashed border-zinc-800">
+        {steps.map(([t, d], i) => (
+          <li key={t} className="grid grid-cols-[3rem_1fr] gap-4 border-b border-dashed border-zinc-800 py-6">
+            <span className="font-mono text-sm text-zinc-600">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h2 className="text-lg font-semibold text-zinc-100">{t}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
 
-      <h2 className="mt-10 text-lg font-semibold text-zinc-100">Why the good first issue label is not enough</h2>
+      <h2 className="mt-10 text-lg font-semibold text-zinc-100">
+        Why the good first issue label is not enough
+      </h2>
       <p className="mt-2 text-sm leading-relaxed text-zinc-400">
         Labels are applied by hand, so many are stale, missing or too optimistic. An issue can carry the label
         for years while the project has stopped reviewing outside work. Treat the label as one signal, and check
         recent merge activity and how clearly the issue is written.
       </p>
 
-      <h2 className="mt-10 text-lg font-semibold text-zinc-100">Where Lysis helps</h2>
+      <h2 className="mt-10 text-lg font-semibold text-zinc-100">
+        Where Lysis helps
+      </h2>
       <p className="mt-2 text-sm leading-relaxed text-zinc-400">
         Lysis does that first filtering for you. It ranks a repository&apos;s open, unassigned issues using
         signals learned from historical first-time contributor outcomes, such as description clarity, repo age and

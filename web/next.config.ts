@@ -1,4 +1,7 @@
+
 import type { NextConfig } from "next";
+
+const isDev = process.env.NODE_ENV !== "production";
 
 const apiOrigin = (() => {
   try {
@@ -12,7 +15,7 @@ const apiOrigin = (() => {
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https:",
   "font-src 'self' data:",
@@ -38,9 +41,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+
   turbopack: {
     rules: {
       "*.css": {
