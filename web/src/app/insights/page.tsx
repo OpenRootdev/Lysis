@@ -21,7 +21,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900/30 p-4 sm:p-5">
+    <section className="mt-8 rounded-lg border border-zinc-800 bg-zinc-900 p-5">
       <h2 className="text-base font-semibold text-zinc-100">{title}</h2>
       {sub && <p className="mt-1 text-sm text-zinc-400">{sub}</p>}
       <div className="mt-4">{children}</div>
@@ -89,12 +89,7 @@ export default function Insights() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-5">
-      <Link
-        href="/"
-        className="font-mono text-sm text-emerald-400 hover:text-emerald-300"
-      >
-        back to search
-      </Link>
+     
       <h1 className="mt-4 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
         {data && ins ? `How Lysis ranked ${data.repo}` : "How Lysis works"}
       </h1>

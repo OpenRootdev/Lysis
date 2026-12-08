@@ -4,6 +4,11 @@
   color-scheme: dark;
 }
 
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   background: #09090b;
@@ -12,7 +17,29 @@ body {
 
 body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.3);
+  color: #f4f4f5;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -25,21 +52,15 @@ body {
 }
 
 .fade-up {
-  animation: fade-up 260ms ease-out both;
+  animation: fade-up 260ms ease-out backwards;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fade-up {
-    animation: none;
-  }
-  * {
-    transition-duration: 0.01ms !important;
-  }
+.nav-actions :is(button, a)[aria-label] {
+  border-radius: 9999px;
+  border-color: transparent;
 }
-.app-shell {
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
+.nav-actions :is(button, a)[aria-label]:hover {
+  background: rgba(39, 39, 42, 0.6);
 }
 
 .no-scrollbar {
@@ -53,21 +74,6 @@ body {
 .fade-bottom {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
-}
-
-@media (max-height: 800px) {
-  .hide-short {
-    display: none;
-  }
-}
-
-/* Very short screens (phone in landscape): let the page scroll normally instead of clipping. */
-@media (max-height: 520px) {
-  .app-shell {
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
-  }
 }
 
 [data-tip] {
@@ -114,4 +120,16 @@ html,
 html::-webkit-scrollbar,
 *::-webkit-scrollbar {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fade-up {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

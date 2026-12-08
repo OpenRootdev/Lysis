@@ -2,6 +2,7 @@
 
 import { logActivity } from "@/lib/activity";
 import type { Issue } from "@/lib/api";
+import { PixelMeter } from "@/components/RepoCard";
 import { safeGithubUrl } from "@/lib/safeUrl";
 
 function Thumb({ down = false }: { down?: boolean }) {
@@ -39,76 +40,81 @@ export default function IssueCard({
   chosen?: "up" | "down";
   onVote: (issue: Issue, up: boolean) => void;
 }) {
+  const href = safeGithubUrl(issue.url);
+  const track = () => void logActivity({ kind: "open", repo, issue_number: issue.number });
+
   return (
     <article
-      className="fade-up flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/30 p-4 transition-colors duration-300 hover:border-zinc-700 sm:p-5"
+      className="group fade-up relative flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 transition-colors duration-200 hover:border-zinc-700 hover:bg-zinc-900/70"
       style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
     >
-      <div className="flex items-start gap-3">
-        <span className="pt-0.5 font-mono text-xs text-zinc-600">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <div className="min-w-0 flex-1">
-          <a
-            href={safeGithubUrl(issue.url)}
-            onClick={() =>
-              void logActivity({
-                kind: "open",
-                repo,
-                issue_number: issue.number,
-              })
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium leading-snug text-zinc-100 hover:text-emerald-400"
-          >
-            {issue.full_title}
-          </a>
-          <div className="mt-1 font-mono text-xs text-zinc-500">
-            #{issue.number}
-          </div>
-        </div>
-      </div>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-5 top-0 h-px origin-left scale-x-0 bg-emerald-500/70 transition-transform duration-500 ease-out group-focus-within:scale-x-100 group-hover:scale-x-100"
+      />
 
-      <div className="mt-4 flex items-center gap-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-800">
-          <div
-            className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-            style={{ width: `${(issue.score / max) * 100}%` }}
-          />
-        </div>
-        <span className="w-12 text-right font-mono text-xs text-emerald-400">
-          {issue.score.toFixed(3)}
+      <header className="flex items-center justify-between gap-3 font-mono text-xs text-zinc-500">
+        <span className="flex items-center gap-2">
+          <span className="text-zinc-300">{String(index + 1).padStart(2, "0")}</span>
+          <span aria-hidden="true" className="h-3 w-px bg-zinc-700" />
+          <span>#{issue.number}</span>
         </span>
-      </div>
+        <span className="flex items-center gap-2.5">
+          <PixelMeter
+            value={issue.score / max}
+            label={`Fit ${Math.round((issue.score / max) * 100)} percent of the best match`}
+          />
+          <span className="text-zinc-300">{issue.score.toFixed(3)}</span>
+        </span>
+      </header>
+
+      <a
+        href={href}
+        onClick={track}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 line-clamp-3 text-[15px] font-medium leading-snug text-zinc-100 transition-colors hover:text-emerald-400"
+      >
+        {issue.full_title}
+      </a>
 
       {issue.why && (
-        <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-          {issue.why}
-        </p>
+        <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-zinc-400">{issue.why}</p>
       )}
 
-      <div className="mt-auto flex items-center gap-1 pt-4 text-xs text-zinc-500">
-        <span className="mr-1">Good starter issue?</span>
-        {(["up", "down"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            disabled={Boolean(chosen)}
-            onClick={() => onVote(issue, v === "up")}
-            aria-label={v === "up" ? "Helpful" : "Not helpful"}
-            data-tip={v === "up" ? "Helpful" : "Not helpful"}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
-              chosen === v
-                ? "text-emerald-400"
-                : "text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-200 disabled:opacity-30 disabled:hover:bg-transparent"
-            }`}
-          >
-            <Thumb down={v === "down"} />
-          </button>
-        ))}
-        {chosen && <span className="ml-1 text-zinc-600">Thanks</span>}
-      </div>
+      <footer className="mt-auto flex items-center justify-between gap-3 border-t border-zinc-800 pt-3 text-xs text-zinc-500">
+        <a
+          href={href}
+          onClick={track}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="transition-colors hover:text-emerald-400"
+        >
+          Open on GitHub ↗
+        </a>
+        <div className="flex items-center gap-1">
+          <span>{chosen ? "Thanks for the feedback" : "Good starter issue?"}</span>
+          {(["up", "down"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              disabled={Boolean(chosen)}
+              onClick={() => onVote(issue, v === "up")}
+              aria-label={v === "up" ? "Helpful" : "Not helpful"}
+              data-tip={v === "up" ? "Helpful" : "Not helpful"}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                chosen === v
+                  ? "text-emerald-400"
+                  : "text-zinc-500 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-30 disabled:hover:bg-transparent"
+              }`}
+            >
+              <Thumb down={v === "down"} />
+            </button>
+          ))}
+        </div>
+      </footer>
     </article>
   );
 }
