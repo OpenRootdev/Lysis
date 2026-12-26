@@ -33,7 +33,7 @@
 
 ## About
 
-<img width="100%" alt="Lysis home page" src="https://github.com/user-attachments/assets/563f88e8-8166-4d9d-bf0b-aae86e68f327" />
+https://github.com/user-attachments/assets/032f5833-0412-4794-aad8-c7b975cec345
 
 Lysis ranks a repository's open issues by how likely it is that a first-time contributor gets a pull request merged for them.
 
